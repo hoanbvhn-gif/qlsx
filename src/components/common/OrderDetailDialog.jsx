@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase, DESIGN_BUCKET } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import LichSuKhachHang from '@/components/common/LichSuKhachHang'
@@ -11,14 +11,17 @@ import { cn } from '@/lib/utils'
 import {
   ExternalLink, FileWarning, Paperclip, Download, Loader2, Receipt, ImageOff,
   HandCoins, Clock, CheckCircle2, Landmark, Banknote, Circle, Factory, Truck, PencilLine,
-  Building2, AlertTriangle
+  Building2, AlertTriangle, History, ArrowLeft
 } from 'lucide-react'
 
-export default function OrderDetailDialog({ order, open, onOpenChange, footer }) {
+export default function OrderDetailDialog({ order: goc, open, onOpenChange, footer }) {
   const [busyId, setBusyId] = useState(null)
+  const [xem, setXem] = useState(null)   // don cu dang mo tu lich su khach
   const { role } = useAuth()
   const anGia = role === 'production'   // nhan vien san xuat khong xem gia tien
-  if (!order) return null
+  useEffect(() => setXem(null), [goc?.id, open])
+  if (!goc) return null
+  const order = xem ?? goc
 
   // File tai len nam trong Storage -> phai xin link co han 10 phut moi tai duoc
   const openUpload = async (f) => {
@@ -61,7 +64,19 @@ export default function OrderDetailDialog({ order, open, onOpenChange, footer })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+      <DialogContent className={anGia
+        ? 'max-h-[90vh] max-w-3xl overflow-y-auto'
+        : 'h-[95vh] max-w-[98vw] overflow-y-auto lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden'}>
+        <div key={order.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 lg:overflow-y-auto lg:pr-2">
+        {xem && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 p-2.5 text-sm text-sky-900">
+            <History className="size-4" /> Đang xem đơn cũ của khách.
+            <button type="button" onClick={() => setXem(null)}
+              className="inline-flex items-center gap-1 font-semibold underline">
+              <ArrowLeft className="size-4" /> Quay lại đơn #{goc.order_code}
+            </button>
+          </div>
+        )}
         <DialogHeader>
           <DialogTitle className="flex flex-wrap items-center gap-2">
             Đơn hàng #{order.order_code}
@@ -351,8 +366,6 @@ export default function OrderDetailDialog({ order, open, onOpenChange, footer })
             </>
           )}
         </div>
-
-        <LichSuKhachHang order={order} />
         </>}
 
         {order.sua_sau_duyet_at && (
@@ -402,7 +415,14 @@ export default function OrderDetailDialog({ order, open, onOpenChange, footer })
           </p>
         )}
 
-        {footer}
+        {!xem && footer}
+        </div>
+
+        {!anGia && (
+          <aside className="min-w-0 border-t pt-4 lg:overflow-y-auto lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+            <LichSuKhachHang order={goc} dangXem={order.id} onMo={o => setXem(o.id === goc.id ? null : o)} />
+          </aside>
+        )}
       </DialogContent>
     </Dialog>
   )
