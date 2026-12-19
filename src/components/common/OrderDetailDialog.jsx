@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase, DESIGN_BUCKET } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
+import LichSuKhachHang from '@/components/common/LichSuKhachHang'
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
@@ -350,6 +351,8 @@ export default function OrderDetailDialog({ order, open, onOpenChange, footer })
             </>
           )}
         </div>
+
+        <LichSuKhachHang order={order} />
         </>}
 
         {order.sua_sau_duyet_at && (
