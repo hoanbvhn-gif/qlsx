@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase, DESIGN_BUCKET } from '@/lib/supabase'
+import { useAuth } from '@/context/AuthContext'
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
@@ -14,6 +15,8 @@ import {
 
 export default function OrderDetailDialog({ order, open, onOpenChange, footer }) {
   const [busyId, setBusyId] = useState(null)
+  const { role } = useAuth()
+  const anGia = role === 'production'   // nhan vien san xuat khong xem gia tien
   if (!order) return null
 
   // File tai len nam trong Storage -> phai xin link co han 10 phut moi tai duoc
@@ -154,9 +157,11 @@ export default function OrderDetailDialog({ order, open, onOpenChange, footer })
               <TableHead>Tên hàng hóa</TableHead>
               <TableHead className="text-right">SL</TableHead>
               <TableHead>ĐVT</TableHead>
-              <TableHead className="text-right">Đơn giá</TableHead>
-              <TableHead className="text-right">Thành tiền</TableHead>
-              <TableHead className="text-right">VAT</TableHead>
+              {!anGia && <>
+                <TableHead className="text-right">Đơn giá</TableHead>
+                <TableHead className="text-right">Thành tiền</TableHead>
+                <TableHead className="text-right">VAT</TableHead>
+              </>}
               <TableHead>Ngày giao</TableHead>
             </TableRow>
           </TableHeader>
@@ -179,9 +184,11 @@ export default function OrderDetailDialog({ order, open, onOpenChange, footer })
                 <TableCell className="min-w-[160px]">{it.item_name}</TableCell>
                 <TableCell className="num text-right">{num(it.quantity, 3)}</TableCell>
                 <TableCell>{it.unit}</TableCell>
-                <TableCell className="num text-right">{vnd(it.unit_price)}</TableCell>
-                <TableCell className="num text-right font-medium">{vnd(it.line_amount)}</TableCell>
-                <TableCell className="num text-right text-muted-foreground">{it.vat_rate}%</TableCell>
+                {!anGia && <>
+                  <TableCell className="num text-right">{vnd(it.unit_price)}</TableCell>
+                  <TableCell className="num text-right font-medium">{vnd(it.line_amount)}</TableCell>
+                  <TableCell className="num text-right text-muted-foreground">{it.vat_rate}%</TableCell>
+                </>}
                 <TableCell className="whitespace-nowrap text-xs">
                   {it.delivery_date
                     ? dmy(it.delivery_date)
@@ -192,6 +199,7 @@ export default function OrderDetailDialog({ order, open, onOpenChange, footer })
           </TableBody>
         </Table>
 
+        {!anGia && <>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5 rounded-xl border p-4 text-sm">
             <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Giá trị đơn hàng</p>
@@ -342,6 +350,7 @@ export default function OrderDetailDialog({ order, open, onOpenChange, footer })
             </>
           )}
         </div>
+        </>}
 
         {order.sua_sau_duyet_at && (
           <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">

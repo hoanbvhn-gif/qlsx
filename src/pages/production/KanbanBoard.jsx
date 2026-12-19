@@ -33,6 +33,7 @@ export default function KanbanBoard() {
   const { profile } = useAuth()
   // San xuat chi cap nhat tien do. Huy don / tra lai la viec cua Ke toan va Ban Giam doc.
   const coQuyenHuy = ['accounting', 'management'].includes(profile?.role)
+  const anGia = profile?.role === 'production'   // nhan vien san xuat khong xem gia tien
 
   const { orders, loading, reload } = useOrders({
     statuses: ['approved', 'in_production', 'completed', 'delivered', 'cancelled']
@@ -175,7 +176,7 @@ export default function KanbanBoard() {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1"><Package className="size-3" /> {vnd(o.total_amount)} đ</span>
+                        {!anGia && <span className="flex items-center gap-1"><Package className="size-3" /> {vnd(o.total_amount)} đ</span>}
                         {o.estimated_delivery_date && (
                           <span className="flex items-center gap-1"><Calendar className="size-3" /> {dmy(o.estimated_delivery_date)}</span>
                         )}

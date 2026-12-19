@@ -29,6 +29,7 @@ export default function ItemCatalog() {
   // Chi Ke toan va Giam doc duoc them ma hang; KD/SX chi tra cuu
   const canAdd = ['management', 'accounting'].includes(profile?.role)
   const isAccountant = profile?.role === 'accounting'
+  const anGia = profile?.role === 'production'   // nhan vien san xuat khong xem gia tien
   const { items, loading, reload } = useItems()
   const cat = useItemCatalog()
 
@@ -62,10 +63,10 @@ export default function ItemCatalog() {
   }
 
   const exportCsv = () => {
-    const head = ['Mã hàng', 'Tên sản phẩm', 'Chất liệu', 'Gia công', 'Độ dày', 'Kích thước', 'ĐVT', 'Đơn giá', 'Trạng thái']
+    const head = ['Mã hàng', 'Tên sản phẩm', 'Chất liệu', 'Gia công', 'Độ dày', 'Kích thước', 'ĐVT', ...(anGia ? [] : ['Đơn giá']), 'Trạng thái']
     const body = rows.map(i => [
       i.item_code, i.item_name, i.material?.name, i.process?.name,
-      i.thickness?.name, i.size?.name, i.unit, i.list_price, ITEM_STATUS[i.status]?.label
+      i.thickness?.name, i.size?.name, i.unit, ...(anGia ? [] : [i.list_price]), ITEM_STATUS[i.status]?.label
     ])
     const csv = '﻿' + [head, ...body].map(r => r.map(c => `"${c ?? ''}"`).join(',')).join('\n')
     const a = document.createElement('a')
@@ -139,7 +140,7 @@ export default function ItemCatalog() {
                     <TableHead>Mã hàng</TableHead>
                     <TableHead>Tên sản phẩm</TableHead>
                     <TableHead>Phân rã</TableHead>
-                    <TableHead className="text-right">Đơn giá</TableHead>
+                    {!anGia && <TableHead className="text-right">Đơn giá</TableHead>}
                     <TableHead>Trạng thái</TableHead>
                     {isBoss && <TableHead className="text-right">Duyệt</TableHead>}
                   </TableRow>
@@ -157,7 +158,7 @@ export default function ItemCatalog() {
                           <Seg v={i.size?.name} />
                         </div>
                       </TableCell>
-                      <TableCell className="num text-right">{i.list_price > 0 ? vnd(i.list_price) : '--'}</TableCell>
+                      {!anGia && <TableCell className="num text-right">{i.list_price > 0 ? vnd(i.list_price) : '--'}</TableCell>}
                       <TableCell>
                         <Badge className={ITEM_STATUS[i.status]?.tone}>{ITEM_STATUS[i.status]?.label}</Badge>
                       </TableCell>
