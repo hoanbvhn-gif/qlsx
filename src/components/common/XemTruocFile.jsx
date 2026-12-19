@@ -12,7 +12,7 @@ const kyHieu = f => f.preview_path || f.storage_path
 const loaiFile = f => loaiXemTruoc(f.file_name || f.storage_path)
 // .cdr da duoc ro-bot (scripts/tao-hinh-cdr.mjs) ve thanh hinh net
 const coHinhNet = f => loaiFile(f) === 'cdr' && !!f.preview_path
-// .cdr moi tai len, ro-bot chua chay toi
+// .cdr moi tai len, ro-bot chua chay toi (tam hien anh thu nho trong file)
 const choRoBot = f => loaiFile(f) === 'cdr' && !f.preview_path && f.preview_status !== 'loi'
 
 const linkKy = async (path) => {
@@ -64,7 +64,7 @@ export default function XemTruocFile({ f, nho = false }) {
   const [loi, setLoi] = useState(false)
 
   const tai = () => {
-    if (!loai || cho || daTai.has(kyHieu(f))) return
+    if (!loai || daTai.has(kyHieu(f))) return
     setDangTai(true)
     layHinh(f).catch(() => null).then(h => {
       if (h?.length) { daTai.set(kyHieu(f), h); setHinh(h) } else setLoi(true)
@@ -80,10 +80,14 @@ export default function XemTruocFile({ f, nho = false }) {
     return src && !loi ? <Anh src={src} ten={f.file_name} nho={nho} onError={() => setLoi(true)} /> : null
   }
   if (!loai || loi) return null
+  // Trong luc cho ro-bot: hien ngay anh thu nho san trong file, kem dong bao
   if (cho) {
-    return <p className="flex items-center gap-2 rounded-lg border border-dashed p-2 text-xs text-muted-foreground">
-      <Loader2 className="size-3.5 animate-spin" /> Đang tạo hình nét từ file CorelDRAW — vài phút sau khi tải file lên.
-    </p>
+    return <div className="space-y-1.5">
+      {hinh && <Anh src={hinh[0].src} ten={f.file_name} nho={nho} />}
+      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Loader2 className="size-3.5 animate-spin" /> {hinh ? 'Hình tạm — bản nét đang được tạo, mở lại đơn sau ít phút.' : 'Đang tải hình xem trước…'}
+      </p>
+    </div>
   }
   if (dangTai) {
     return <p className="flex items-center gap-2 text-xs text-muted-foreground">

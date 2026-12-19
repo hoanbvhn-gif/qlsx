@@ -1,6 +1,7 @@
 // Ro-bot tao hinh xem truoc cho file CorelDRAW (.cdr) — chay trong GitHub Actions (hinh-cdr.yml).
 // Can: cdr2xhtml (goi libcdr-tools), bien moi truong SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY.
-// Moi lan chay: lay toi da 20 file .cdr chua co hinh -> SVG -> designs/previews/<id>.svg -> ghi preview_path.
+// Moi lan chay: lam het cac file .cdr chua co hinh (tung dot 20 file, toi da ~15 phut)
+// -> SVG -> designs/previews/<id>.svg -> ghi preview_path.
 import { execFile } from 'node:child_process'
 import { mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -38,13 +39,16 @@ async function main(chiDem) {
     file_deleted: 'eq.false',
     storage_path: 'not.is.null',
     or: '(file_name.ilike.*.cdr,storage_path.ilike.*.cdr)',
+    order: 'created_at.desc',
     limit: '20'
   })
-  const res = await fetch(`${URL_}/rest/v1/order_files?${q}`, { headers: H })
-  if (!res.ok) throw new Error(`Không đọc được order_files: ${res.status} ${await res.text()}`)
-  const files = await res.json()
+  const layDot = async () => {
+    const res = await fetch(`${URL_}/rest/v1/order_files?${q}`, { headers: H })
+    if (!res.ok) throw new Error(`Không đọc được order_files: ${res.status} ${await res.text()}`)
+    return res.json()
+  }
+  let files = await layDot()
   if (chiDem) return console.log(files.length)
-  console.log(`Có ${files.length} file .cdr cần tạo hình`)
 
   const ghi = async (id, body) => {
     const r = await fetch(`${URL_}/rest/v1/order_files?id=eq.${id}`, {
@@ -55,8 +59,11 @@ async function main(chiDem) {
     if (!r.ok) throw new Error(`Không ghi được order_files ${id}: ${r.status} ${await r.text()}`)
   }
 
+  const hetGio = Date.now() + 15 * 60000   // con lai de lan chay sau lam tiep
   const thuMuc = await mkdtemp(join(tmpdir(), 'cdr-'))
   try {
+    for (; files.length && Date.now() < hetGio; files = await layDot()) {
+    console.log(`Đợt mới: ${files.length} file .cdr cần tạo hình`)
     for (const f of files) {
       try {
         const tai = await fetch(`${URL_}/storage/v1/object/${BUCKET}/${encodeURI(f.storage_path)}`, { headers: H })
@@ -83,6 +90,7 @@ async function main(chiDem) {
         console.log(`✗ ${f.file_name}: ${e.message}`)
         await ghi(f.id, { preview_status: 'loi' })
       }
+    }
     }
   } finally {
     await rm(thuMuc, { recursive: true, force: true })

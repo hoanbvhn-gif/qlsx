@@ -1,9 +1,9 @@
 name: Tao hinh xem truoc file CorelDRAW
 
-# Cu 10 phut kiem tra 1 lan (GitHub co the cham hon vai phut). Bam "Run workflow" de chay ngay.
+# Cu 5 phut kiem tra 1 lan (muc nhanh nhat GitHub cho; co the cham hon vai phut). Bam "Run workflow" de chay ngay.
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   tao-hinh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
